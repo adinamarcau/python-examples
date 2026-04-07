@@ -7,11 +7,9 @@ messages = {
     'setting_deleted' : 'Setting {key} deleted successfully!',
     }
 
-test_settings = {'theme': 'dark', 'notifications': 'enabled', 'volume': 'high'}
-
 def add_setting(settings, key_value_pair):
 
-    if isinstance(settings, dict) == False and isinstance(key_value_pair, (list, tuple)) == False:
+    if isinstance(settings, dict) == False or isinstance(key_value_pair, (list, tuple)) == False:
         return 'Invalid settings format: expected a dictionary.'
 
     key = key_value_pair[0].lower()
@@ -22,7 +20,6 @@ def add_setting(settings, key_value_pair):
 
     settings.update({key: value})
     return messages['setting_created'].format(key=key, value=value)
-
 
 def update_setting(settings, key_value_pair):
 
@@ -58,4 +55,18 @@ def view_settings(settings):
 
     return return_message
 
-print(view_settings(test_settings))
+if __name__ == '__main__':
+
+    
+    test_settings = {'theme': 'dark', 'notifications': 'enabled', 'volume': 'high'}
+
+    assert add_setting(test_settings, ('language', 'English')) == 'Setting language added with value english successfully!'
+    assert add_setting(test_settings, ('theme', 'light')) == 'Setting theme already exists! Cannot add a new setting with this name.'
+    assert add_setting(test_settings, 'invalid') == 'Invalid settings format: expected a dictionary.'
+    assert add_setting('invalid', ('key', 'value')) == 'Invalid settings format: expected a dictionary.'
+
+    assert update_setting(test_settings, ('volume', 'medium')) == 'Setting volume updated to medium successfully!'
+    assert update_setting(test_settings, ('brightness', 'high')) == 'Setting brightness not found!'
+    assert delete_setting(test_settings, 'notifications') == 'Setting notifications deleted successfully!'
+    assert delete_setting(test_settings, 'contrast') == 'Setting contrast not found!'
+    assert view_settings(test_settings) == 'Current User Settings:\nTheme: dark\nVolume: medium\nLanguage: english\n'
